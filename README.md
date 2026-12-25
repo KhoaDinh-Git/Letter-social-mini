@@ -136,4 +136,4 @@ letter-social/
 
 ## 7. Deploy GitHub Pages
 
-Workflow đã có tại `.github/workflows/deploy.yml` và dùng Node.js 22. Trong repository GitHub, vào **Settings → Pages**, chọn **GitHub Actions** làm nguồn deploy. Repository hiện được cấu hình tên `letter-social`; nếu dùng tên repository khác, sửa `base` trong `vite.config.js` và đường dẫn trong workflow cho khớp.
+Workflow đã có tại `.github/workflows/deploy.yml` và dùng Node.js 22. Trong repository GitHub, vào **Settings → Pages**, chọn **GitHub Actions** làm nguồn deploy. Repository GitHub Pages hiện dùng đường dẫn `/Letter-social-mini/`. Giá trị `base` trong `vite.config.js` đã được đặt đúng theo tên repository này; nếu đổi tên repository, cần cập nhật lại đường dẫn `base` tương ứng.
