@@ -5,6 +5,8 @@ export const topics = ['React', 'JavaScript', 'UI/UX', 'Chia sẻ học tập', 
 export const initialPosts = [
   {
     id: 1,
+    source: 'sample',
+    comments: [],
     author: 'Nguyễn Minh Anh',
     time: '08:30',
     content: 'Hôm nay bắt đầu học React!',
@@ -14,6 +16,8 @@ export const initialPosts = [
   },
   {
     id: 2,
+    source: 'sample',
+    comments: [],
     author: 'Trần Quốc Bảo',
     time: '09:15',
     content: 'Mình vừa tạo Component đầu tiên.',
@@ -23,6 +27,8 @@ export const initialPosts = [
   },
   {
     id: 3,
+    source: 'sample',
+    comments: [],
     author: 'Lê Hoài Nam',
     time: '10:00',
     content: 'Props giúp tái sử dụng giao diện.',
@@ -32,6 +38,8 @@ export const initialPosts = [
   },
   {
     id: 4,
+    source: 'sample',
+    comments: [],
     author: 'Phạm Thu Hà',
     time: '11:20',
     content: 'State thay đổi, giao diện cập nhật.',
@@ -41,6 +49,8 @@ export const initialPosts = [
   },
   {
     id: 5,
+    source: 'sample',
+    comments: [],
     author: 'Võ Gia Huy',
     time: '13:45',
     content: 'Cùng xây dựng Letters Social Mini!',

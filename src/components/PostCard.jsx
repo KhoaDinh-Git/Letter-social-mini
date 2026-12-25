@@ -1,72 +1,39 @@
 import { useState } from 'react';
 
 function getInitials(name = '') {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((part) => part[0] || '')
-    .join('')
-    .toUpperCase();
+  return name.trim().split(/\s+/).slice(-2).map((part) => part[0] || '').join('').toUpperCase();
 }
 
-function PostCard({ post, onLike, onDelete }) {
+function PostCard({ post, onLike, onSave, onDelete, onEdit, onComment, isSaved }) {
   console.log('Render PostCard:', post.id);
   const [expanded, setExpanded] = useState(false);
-  const isLongPost = post.content.length > 120;
-  const displayContent = expanded || !isLongPost
-    ? post.content
-    : `${post.content.slice(0, 120).trimEnd()}...`;
+  const [showComments, setShowComments] = useState(false);
+  const [commentDraft, setCommentDraft] = useState('');
+  const isLong = (post.content || '').length > 180;
+  const content = expanded || !isLong ? post.content : `${post.content.slice(0, 180).trimEnd()}...`;
+  const comments = post.comments || [];
+
+  function submitComment(event) {
+    event.preventDefault();
+    const clean = commentDraft.replace(/<[^>]*>/g, '').trim();
+    if (!clean) return;
+    onComment(post.id, clean);
+    setCommentDraft('');
+    setShowComments(true);
+  }
 
   return (
     <article className="post-card">
-      <div className="post-card-topline">
-        <div className="author-block">
-          <div className="avatar avatar-post">{getInitials(post.author)}</div>
-          <div className="author-details">
-            <strong>{post.author}</strong>
-            <span>{post.time || 'Bài từ API'} <span className="meta-separator">·</span> Bảng tin lớp</span>
-          </div>
-        </div>
-        <span className="topic-badge">{post.topic || 'Chia sẻ'}</span>
+      <div className="post-head">
+        <div className="post-author-line"><div className="avatar post-avatar">{getInitials(post.author)}</div><div className="post-author"><strong>{post.author}</strong><span>{post.time || 'Vừa đăng'} <i>·</i> {post.source === 'api' ? 'Từ REST API' : post.source === 'local' ? 'Bài viết cộng đồng' : 'Bài viết mẫu'}</span></div></div>
+        <div className="post-head-right"><span className={`post-source ${post.source === 'api' ? 'api-source' : ''}`}>{post.topic || 'Chia sẻ'}</span><button type="button" className="post-more" aria-label="Chỉnh sửa bài viết" title="Chỉnh sửa nội dung" onClick={() => onEdit(post)}>✎</button></div>
       </div>
-
-      <p className="post-content">{displayContent}</p>
-
-      {isLongPost && (
-        <button
-          type="button"
-          className="text-button read-more-button"
-          onClick={() => setExpanded((value) => !value)}
-        >
-          {expanded ? 'Thu gọn' : 'Xem thêm'}
-          <span aria-hidden="true">{expanded ? ' ↑' : ' ↓'}</span>
-        </button>
-      )}
-
-      <div className="post-divider" />
-      <div className="post-actions">
-        <button
-          type="button"
-          className={`like-button ${post.liked ? 'is-liked' : ''}`}
-          onClick={() => onLike(post.id)}
-          aria-pressed={Boolean(post.liked)}
-        >
-          <span className="like-symbol" aria-hidden="true">{post.liked ? '♥' : '♡'}</span>
-          {post.liked ? 'Đã thích' : 'Thích'}
-          <span className="like-count">{post.likes}</span>
-        </button>
-        <button
-          type="button"
-          className="text-button delete-button"
-          onClick={() => onDelete(post.id)}
-          aria-label={`Xóa bài viết của ${post.author}`}
-        >
-          Xóa bài viết
-        </button>
-      </div>
+      <div className="post-body">{post.title && <h4 className="post-title">{post.title}</h4>}<p>{content}</p>{isLong && <button type="button" className="read-more" onClick={() => setExpanded((value) => !value)}>{expanded ? 'Thu gọn' : 'Xem thêm'}</button>}</div>
+      {post.image && <div className="post-image-placeholder">Ảnh minh họa bài viết</div>}
+      <div className="post-engagement"><span>{post.likes || 0} lượt thích</span><button type="button" onClick={() => setShowComments((value) => !value)}>{comments.length} bình luận</button></div>
+      <div className="post-action-bar"><button type="button" className={post.liked ? 'liked' : ''} onClick={() => onLike(post.id)} aria-pressed={Boolean(post.liked)}><span>{post.liked ? '♥' : '♡'}</span>{post.liked ? 'Đã thích' : 'Thích'}</button><button type="button" onClick={() => setShowComments((value) => !value)}><span>▢</span>Bình luận</button><button type="button" className={isSaved ? 'saved' : ''} onClick={() => onSave(post.id)}><span>{isSaved ? '▣' : '▢'}</span>{isSaved ? 'Đã lưu' : 'Lưu bài'}</button><button type="button" className="post-delete" onClick={() => onDelete(post.id)}><span>×</span>Xóa</button></div>
+      {showComments && <div className="comment-area"><div className="comment-list">{comments.length === 0 ? <p className="no-comments">Chưa có bình luận. Hãy là người đầu tiên phản hồi.</p> : comments.map((comment) => <div className="comment-item" key={comment.id}><div className="avatar comment-avatar">{getInitials(comment.author)}</div><div className="comment-bubble"><strong>{comment.author}</strong><p>{comment.text}</p><small>{comment.time}</small></div></div>)}</div><form className="comment-form" onSubmit={submitComment}><input value={commentDraft} onChange={(event) => setCommentDraft(event.target.value)} placeholder="Viết bình luận..." aria-label="Viết bình luận" /><button type="submit" disabled={!commentDraft.trim()}>Gửi</button></form></div>}
     </article>
   );
 }
-
 export default PostCard;

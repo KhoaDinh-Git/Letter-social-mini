@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { topics } from '../data/posts';
 
 const MAX_CONTENT_LENGTH = 250;
@@ -31,11 +31,15 @@ function validateForm(cleanAuthor, cleanContent) {
   return nextErrors;
 }
 
-function CreatePostForm({ onAddPost, isSubmitting = false }) {
-  const [author, setAuthor] = useState('');
+function CreatePostForm({ onAddPost, isSubmitting = false, defaultAuthor = '' }) {
+  const [author, setAuthor] = useState(defaultAuthor);
   const [topic, setTopic] = useState('React');
   const [content, setContent] = useState('');
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    setAuthor(defaultAuthor);
+  }, [defaultAuthor]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -56,7 +60,7 @@ function CreatePostForm({ onAddPost, isSubmitting = false }) {
     if (success === false) return;
 
     // Bước 4: Đặt lại Controlled Form sau khi gửi thành công.
-    setAuthor('');
+    setAuthor(defaultAuthor);
     setTopic('React');
     setContent('');
     setErrors({});

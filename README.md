@@ -1,102 +1,107 @@
 # Letters Social Mini 4.0
 
-Dự án React + Vite tích hợp nội dung thực hành Buổi 5, Buổi 6, Buổi 7 và Buổi 8 của môn **Ứng dụng Web**. Buổi 8 nâng cấp nguồn dữ liệu của ứng dụng bằng cách kết nối REST API, nhưng vẫn giữ lại các Component và chức năng đã thực hiện ở ba buổi trước.
+Dự án React thực hành tổng hợp Buổi 5, 6, 7 và nâng cấp kết nối REST API ở Buổi 8. Đây là ứng dụng Front-end phục vụ học tập/thực hành; các mục Nhóm, Bạn học, Sự kiện, Tin nhắn và Thông báo đang dùng dữ liệu minh họa trong trình duyệt, chưa có Backend hoặc tài khoản thật.
 
-## 1. Công nghệ sử dụng
+## 1. Công nghệ
 
-- React Function Component và Hooks (`useState`, `useEffect`, `useRef`).
-- Vite, JavaScript (JSX) và CSS thuần.
-- Fetch API (`fetch`, `async/await`, `AbortController`).
-- REST API mẫu: `https://jsonplaceholder.typicode.com/posts`.
-- Dữ liệu trao đổi giữa Client và Server theo định dạng JSON.
+- React 19 + Vite
+- JavaScript (ES Modules)
+- React Hooks: `useState`, `useEffect`, `useRef`, `useMemo`, `useCallback`
+- Fetch API, REST API, JSON, HTTP GET/POST
+- `localStorage` để giữ bài đăng và thao tác cá nhân ở trình duyệt
+- GitHub Pages để triển khai bản Front-end
 
-Yêu cầu môi trường: Node.js 22.12+ (hoặc Node.js 20.19+).
+## 2. Chức năng giao diện mạng xã hội
 
-## 2. Cài đặt và chạy dự án
+- Thanh đầu trang: logo, tìm kiếm, tin nhắn, thông báo và lối tắt trang cá nhân.
+- Menu bên trái: Bảng tin, Khám phá, Bạn học, Nhóm học tập, Sự kiện, Bài viết đã lưu, Tin nhắn, Thông báo, Trang cá nhân và Minh chứng Buổi 8.
+- Bảng tin: tạo bài viết, lọc chủ đề, tìm kiếm, sắp xếp, lọc bài đã thích, Like/Bỏ thích, bình luận, lưu bài, sửa nội dung, xóa bài, Xem thêm/Thu gọn.
+- Khám phá: lọc bài theo các chủ đề React, JavaScript, UI/UX, Chia sẻ học tập và Công nghệ.
+- Bài đã lưu: tập hợp các bài mà người dùng đã đánh dấu.
+- Bạn học/Nhóm/Sự kiện: giao diện tương tác minh họa cho cộng đồng học tập.
+- Tin nhắn: khung trò chuyện minh họa; tin nhắn chỉ nằm trong State của phiên chạy.
+- Thông báo: danh sách thông báo mẫu, có đánh dấu đã đọc khi mở trang.
+- Trang cá nhân: chỉnh sửa tên hiển thị, mô tả và email; bài đăng cá nhân dựa trên tên hiển thị.
+- Footer: gửi góp ý bằng `useRef`.
 
-Mở Terminal tại thư mục `letter-social`, chạy:
+## 3. Nội dung kế thừa từ Buổi 5–7
 
-```bash
-npm install
-npm run dev
-```
+### Buổi 5 – Component và Hooks
 
-Mở địa chỉ Local do Vite hiển thị trong Terminal (thường là `http://localhost:5173/`). Máy tính cần có kết nối Internet để tải bài viết từ JSONPlaceholder và gửi POST.
+- Chia giao diện thành Header, CreatePostForm, NewsFeed, PostCard, Footer.
+- Dữ liệu bài viết được truyền qua Props.
+- `map()` render danh sách; State quản lý bài viết và lượt thích.
+- `useEffect` tải dữ liệu khi App Mount và cập nhật `document.title`; ErrorBoundary hiển thị thông báo thay vì để vùng ứng dụng trắng khi có lỗi render.
+- Cleanup dùng `AbortController` để hủy request GET khi App Unmount.
 
-Kiểm tra bản build trước khi nộp:
+### Buổi 6 – Form và kiểm tra dữ liệu
 
-```bash
-npm run build
-```
+- Form dùng Controlled Components.
+- Validation tên tác giả và nội dung.
+- Sanitization loại bỏ thẻ HTML và khoảng trắng dư trước khi gửi.
+- Khi POST thất bại, nội dung Form được giữ lại để người dùng thử lại.
 
-Chạy thử bản build:
+### Buổi 7 – Conditional Rendering
 
-```bash
-npm run preview
-```
+- Ẩn/hiện Form và bảng tin.
+- Trạng thái bảng tin rỗng.
+- Lọc chủ đề, lọc bài đã thích, sắp xếp.
+- Xem thêm/Thu gọn nội dung và danh sách.
 
-## 3. Chức năng đã tích hợp
+## 4. Minh chứng trực quan Buổi 8 – REST API
 
-### Buổi 5 — Component, Props, Rendering và Lifecycle
+Mở menu **Minh chứng Buổi 8** trong ứng dụng. Trang này có các khu vực:
 
-- `Header`, `NewsFeed`, `PostCard`, `CreatePostForm`, `Footer` được tách thành các Component riêng.
-- Hiển thị 5 bài viết mẫu bằng `map()` với `key={post.id}`.
-- `App` quản lý danh sách bài viết; Props truyền dữ liệu và Callback truyền sự kiện từ Component con lên Component cha.
-- Like/Bỏ thích cập nhật State bất biến; số Like của bài này không làm thay đổi bài khác.
-- Ẩn/hiện `NewsFeed` để quan sát Mount/Unmount; `NewsFeed` có `useEffect` setup/cleanup.
-- `App` đồng bộ `document.title` theo số lượng bài viết.
-- Có `console.log` để quan sát Render trong Developer Tools. React StrictMode có thể làm Effect setup/cleanup xuất hiện thêm trong môi trường development.
+1. Endpoint thật đang sử dụng: `https://jsonplaceholder.typicode.com/posts`.
+2. **Thực hiện GET**: gửi request `GET /posts?_limit=5`, hiển thị trạng thái HTTP, số bản ghi, thời gian phản hồi và mẫu dữ liệu đã ánh xạ.
+3. **Thử gửi POST**: gửi JSON bằng `method: 'POST'`, header `Content-Type: application/json` và `JSON.stringify()`; khi thành công, hiển thị HTTP 201 và JSON response.
+4. **Kiểm thử lỗi 404**: gửi request đến endpoint không tồn tại để quan sát phản hồi HTTP lỗi và cách kiểm tra `response.ok`.
+5. Nhật ký Request/Response: thời gian, method, endpoint, HTTP status, kết quả và thời gian phản hồi.
+6. Mẫu code GET/POST và bảng ánh xạ dữ liệu JSON sang cấu trúc bài viết của ứng dụng.
 
-### Buổi 6 — Form, Validation và Sanitization
+### Quy trình demo để chụp minh chứng nộp bài
 
-- Form đăng bài là Controlled Component dùng `useState`, `value`, `onChange`, `onSubmit`.
-- Có trường tên tác giả, chủ đề và nội dung.
-- Sanitization: bỏ thẻ HTML thô, gộp khoảng trắng liên tiếp, trim đầu/cuối.
-- Validation: tác giả tối thiểu 2 ký tự; nội dung từ 5 đến 250 ký tự.
-- Lỗi hiển thị dưới trường tương ứng; bộ đếm nội dung cập nhật khi gõ.
-- Bài mới xuất hiện đầu bảng tin, mặc định 0 Like.
-- Footer có form góp ý Uncontrolled dùng `useRef`.
+1. Mở ứng dụng và đợi trạng thái GET hoàn tất.
+2. Vào **Minh chứng Buổi 8**; chụp phần endpoint, GET HTTP 200, số bài nhận và danh sách dữ liệu ánh xạ.
+3. Nhấn **Thử gửi POST**; chờ kết quả HTTP 201 và chụp phần POST Response JSON.
+4. Nhấn **Kiểm thử lỗi 404**; chụp phần hiển thị response không thành công.
+5. Chụp bảng lịch sử Request/Response để thể hiện các lần gọi API.
 
-### Buổi 7 — Conditional Rendering
+Các nút này gửi request tới JSONPlaceholder thật tại thời điểm thao tác; kết quả có thể thay đổi nếu máy chủ hoặc kết nối mạng không sẵn sàng.
 
-- `if` trong `NewsFeed` để hiện thông báo khi danh sách rỗng.
-- `&&` để ẩn/hiện Form và NewsFeed.
-- `? :` để đổi nhãn nút thao tác.
-- Bài dài hơn 120 ký tự có nút Xem thêm/Thu gọn.
-- Lọc theo chủ đề và chỉ xem bài đã thích.
-- Like/Bỏ thích bằng trạng thái `liked`.
-- Hiển thị số bài đang xem; có nút Xóa bộ lọc và Xóa bài viết.
+## 5. Luồng dữ liệu Buổi 8
 
-### Buổi 8 — Kết nối REST API (Mini 4.0)
+### GET
 
-- Tạo `src/services/postService.js` để tách riêng logic gọi API khỏi giao diện React.
-- `getPosts(signal)` dùng GET để lấy 5 bài viết từ JSONPlaceholder (`?_limit=5`).
-- `sendPost(post)` dùng POST, header `Content-Type: application/json` và `JSON.stringify()` để gửi dữ liệu.
-- Kiểm tra `response.ok` trước khi đọc JSON vì `fetch()` không tự báo lỗi với các HTTP status như 404/500.
-- `useEffect` gọi GET khi App Mount; `AbortController` hủy request ở hàm cleanup.
-- Bài viết API được ánh xạ về cấu trúc mà `PostCard` đang dùng: `id`, `author`, `topic`, `time`, `content`, `likes`, `liked`, `comments`.
-- Bài API được bổ sung sau 5 bài mẫu; không ghi đè dữ liệu mẫu.
-- Giao diện có trạng thái Loading, Error và Success; nếu GET thất bại, 5 bài mẫu vẫn được hiển thị.
-- Khi POST thất bại, thông báo lỗi xuất hiện và nội dung Form được giữ nguyên để gửi lại. Form chỉ reset sau khi POST thành công.
-- Sau POST thành công, bài viết mới xuất hiện đầu bảng tin, Like bằng 0 và các bộ lọc được đưa về trạng thái ban đầu.
-- Tiêu đề tab tiếp tục cập nhật theo tổng số bài viết.
+`App.jsx` gọi `getPosts()` trong `useEffect`. `postService.js` dùng `fetch()` để tải 5 bản ghi. Ứng dụng kiểm tra `response.ok`, phân tích bằng `response.json()`, ánh xạ dữ liệu sang cấu trúc PostCard và bổ sung vào danh sách hiện có, không ghi đè 5 bài mẫu.
 
-**Lưu ý về JSONPlaceholder:** Đây là REST API giả lập dùng cho thực hành. GET lấy dữ liệu mẫu; POST trả về phản hồi mô phỏng (thường HTTP 201) nhưng không lưu bài viết vĩnh viễn. Bài vừa đăng được thêm vào React State để hiển thị trong phiên đang mở; tải lại trang thì bài này không còn. Dự án không tạo Backend hoặc Database.
+### POST
 
-## 4. Cấu trúc thư mục
+Khi người dùng gửi Form, dữ liệu được Validation và Sanitization trước. `handleAddPost()` gọi `sendPost()` trong `postService.js`. Service gửi `Content-Type: application/json` cùng `JSON.stringify()`. Chỉ sau khi API trả phản hồi thành công, bài mới mới được thêm vào danh sách giao diện.
+
+### Loading / Success / Error
+
+- Loading: thông báo khi đang chờ request.
+- Success: mã HTTP, số bản ghi và JSON phản hồi được hiển thị ở trang Minh chứng Buổi 8.
+- Error: giao diện hiện thông báo và giữ dữ liệu cục bộ đã có.
+
+## 6. Giới hạn quan trọng của API mẫu
+
+JSONPlaceholder là REST API giả lập. GET trả dữ liệu ví dụ. POST có thể phản hồi HTTP 201 nhưng **không lưu dữ liệu mới vĩnh viễn trên máy chủ**. Ứng dụng sử dụng `localStorage` để giữ bài đăng và thao tác người dùng trên cùng trình duyệt. Đây không phải Database hoặc Backend thật.
+
+Các mục Nhóm, Bạn học, Sự kiện, Tin nhắn và Thông báo hiện chỉ là mô phỏng Front-end; không có đăng nhập, đồng bộ đa người dùng, chat thời gian thực hoặc thông báo đẩy.
+
+## 7. Cấu trúc thư mục
 
 ```text
-letter-social/
-├── .github/
-│   └── workflows/
-│       └── deploy.yml
+letter-social-4.0/
 ├── public/
 │   └── favicon.svg
 ├── src/
 │   ├── components/
-│   │   ├── CreatePostForm.jsx
-│   │   ├── Footer.jsx
 │   │   ├── Header.jsx
+│   │   ├── Footer.jsx
+│   │   ├── CreatePostForm.jsx
 │   │   ├── NewsFeed.jsx
 │   │   └── PostCard.jsx
 │   ├── data/
@@ -106,34 +111,45 @@ letter-social/
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
+├── .github/workflows/deploy.yml
 ├── index.html
 ├── package.json
 └── vite.config.js
 ```
 
-## 5. Kịch bản tự kiểm tra
+## 8. Cài đặt và chạy
 
-1. Chạy ứng dụng khi có Internet: ban đầu có 5 bài mẫu; trong lúc tải sẽ thấy thông báo Loading; sau khi GET thành công sẽ có thêm 5 bài từ API.
-2. Kiểm tra tiêu đề tab: số bài viết phải cập nhật theo tổng số bài đang có.
-3. Lọc chủ đề `Công nghệ`: hiển thị các bài viết lấy từ API.
-4. Like một bài API rồi nhấn lại: số Like tăng rồi giảm đúng một đơn vị.
-5. Lọc chủ đề cũ (`React`, `JavaScript`, `UI/UX`, `Chia sẻ học tập`), bật `Chỉ xem bài đã thích`, sau đó Xóa bộ lọc.
-6. Ẩn/hiện bảng tin: kiểm tra Console có log Effect cleanup/setup của `NewsFeed`.
-7. Đóng/mở Form bằng nút Tạo bài viết.
-8. Gửi Form trống: Validation của Buổi 6 vẫn hiển thị và không gọi POST.
-9. Nhập một bài hợp lệ rồi đăng khi có Internet: Form hiển thị trạng thái đang gửi; khi POST thành công, bài mới xuất hiện đầu danh sách và Form được đóng/reset.
-10. Tắt Internet hoặc thử một URL API không hợp lệ rồi gửi bài: giao diện báo lỗi và giữ nguyên nội dung đã nhập để thử lại.
-11. Khi GET thất bại, kiểm tra 5 bài mẫu vẫn hiển thị và có thông báo Error.
-12. Thử Xem thêm/Thu gọn, Xóa bài viết và góp ý nhanh ở Footer.
-13. Tải lại trang: dữ liệu GET được tải lại; bài POST mô phỏng ở phiên trước không được lưu vĩnh viễn.
+Yêu cầu Node.js 22.12 trở lên (hoặc 20.19 trở lên theo yêu cầu của Vite 8).
 
-## 6. Giải thích nhanh luồng Buổi 8
+```bash
+npm install
+npm run dev
+```
 
-- Khi App xuất hiện: `useEffect` → `getPosts()` → GET → nhận JSON → ánh xạ dữ liệu → `setPosts()` → React render lại.
-- Khi người dùng đăng bài: Validation/Sanitization → `handleAddPost()` → `sendPost()` → POST JSON → nhận phản hồi thành công → thêm bài vào State → render lại.
-- Khi App bị gỡ khỏi giao diện trong lúc GET: cleanup gọi `controller.abort()` để hủy request.
-- `loading`, `error`, `sending`, `sendError` điều khiển các trạng thái giao diện bằng Conditional Rendering.
+Mở URL Vite hiển thị ở Terminal, thường là `http://localhost:5173`.
 
-## 7. Deploy GitHub Pages
+Build kiểm tra:
 
-Workflow đã có tại `.github/workflows/deploy.yml` và dùng Node.js 22. Trong repository GitHub, vào **Settings → Pages**, chọn **GitHub Actions** làm nguồn deploy. Repository GitHub Pages hiện dùng đường dẫn `/Letter-social-mini/`. Giá trị `base` trong `vite.config.js` đã được đặt đúng theo tên repository này; nếu đổi tên repository, cần cập nhật lại đường dẫn `base` tương ứng.
+```bash
+npm run build
+npm run preview
+npm run test:api
+```
+
+`npm run test:api` chạy kiểm thử cục bộ bằng fetch giả lập, xác nhận ánh xạ GET, cấu hình POST/JSON và nhận diện HTTP 404 mà không cần Internet.
+
+## 9. GitHub Pages
+
+Repository hiện được cấu hình cho đường dẫn `Letter-social-mini`.
+
+- `vite.config.js` dùng `base: '/Letter-social-mini/'` khi biến `GITHUB_PAGES` bằng `true`.
+- Workflow `.github/workflows/deploy.yml` đặt `GITHUB_PAGES: "true"` trong job build.
+- Mỗi lần push vào `main`, GitHub Actions cài dependency, build thư mục `dist` và deploy lên Pages.
+
+Website: <https://khoadinh-git.github.io/Letter-social-mini/>
+
+Nếu trang trắng sau khi deploy, kiểm tra Actions đã build commit mới nhất, `GITHUB_PAGES` có đúng giá trị và đường dẫn repository có đúng chữ hoa/chữ thường.
+
+## 10. Ghi chú về kiểm thử
+
+Các file JavaScript/JSX đã được kiểm tra cú pháp tĩnh. Môi trường đóng gói hiện không truy cập được npm registry nên chưa thực hiện được `npm install` và `npm run build` trong môi trường này. Cần chạy các lệnh ở Mục 8 trên máy có mạng để xác nhận build hoàn chỉnh.
