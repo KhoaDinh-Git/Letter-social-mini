@@ -5,6 +5,9 @@ export const topics = ['React', 'JavaScript', 'UI/UX', 'Chia sẻ học tập', 
 export const initialPosts = [
   {
     id: 1,
+    image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=82',
+    imageAlt: 'Góc học tập và trao đổi kiến thức',
+    imageCaption: 'Góc học tập và trao đổi kiến thức',
     source: 'sample',
     comments: [],
     author: 'Nguyễn Minh Anh',
@@ -16,6 +19,9 @@ export const initialPosts = [
   },
   {
     id: 2,
+    image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=82',
+    imageAlt: 'Cùng nhau làm việc trên dự án',
+    imageCaption: 'Cùng nhau làm việc trên dự án',
     source: 'sample',
     comments: [],
     author: 'Trần Quốc Bảo',
@@ -27,6 +33,9 @@ export const initialPosts = [
   },
   {
     id: 3,
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=82',
+    imageAlt: 'Công nghệ và thiết bị',
+    imageCaption: 'Công nghệ và thiết bị',
     source: 'sample',
     comments: [],
     author: 'Lê Hoài Nam',
@@ -38,6 +47,9 @@ export const initialPosts = [
   },
   {
     id: 4,
+    image: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=1200&q=82',
+    imageAlt: 'Ý tưởng thiết kế giao diện',
+    imageCaption: 'Ý tưởng thiết kế giao diện',
     source: 'sample',
     comments: [],
     author: 'Phạm Thu Hà',
@@ -49,6 +61,9 @@ export const initialPosts = [
   },
   {
     id: 5,
+    image: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=82',
+    imageAlt: 'Cộng đồng học tập cùng phát triển',
+    imageCaption: 'Cộng đồng học tập cùng phát triển',
     source: 'sample',
     comments: [],
     author: 'Võ Gia Huy',

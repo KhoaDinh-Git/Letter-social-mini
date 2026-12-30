@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9eaff"/><stop offset=".55" stop-color="#f5eaff"/><stop offset="1" stop-color="#ffe9ef"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7b6be8"/><stop offset="1" stop-color="#4f7bd7"/></linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1010" cy="120" r="170" fill="#fff" opacity=".42"/>
+  <circle cx="160" cy="560" r="210" fill="#fff" opacity=".34"/>
+  <rect x="355" y="150" width="490" height="320" rx="28" fill="#fff" opacity=".92"/>
+  <rect x="385" y="180" width="430" height="250" rx="17" fill="url(#screen)"/>
+  <path d="M445 260h190M445 300h300M445 340h235" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".78"/>
+  <path d="M310 490h580l60 34H250z" fill="#5f5ab9" opacity=".9"/>
+  <path d="M500 524h200l-20 26H520z" fill="#3d408f"/>
+  <circle cx="280" cy="185" r="36" fill="#ef8ea8" opacity=".9"/>
+  <path d="m980 420 25-45 25 45 45 25-45 25-25 45-25-45-45-25z" fill="#f2b65f" opacity=".9"/>
+  <text x="600" y="610" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="28" font-weight="700" fill="#66628e">Letters Social · Learn, Share, Connect</text>
+</svg>

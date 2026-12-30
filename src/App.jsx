@@ -3,19 +3,22 @@ import Header from './components/Header';
 import CreatePostForm from './components/CreatePostForm';
 import NewsFeed from './components/NewsFeed';
 import Footer from './components/Footer';
+import MapView from './components/MapView';
+import AppIcon from './components/AppIcon';
 import { initialPosts, topics } from './data/posts';
 import { getPosts, sendPost, API_URL } from './services/postService';
 const PAGE_ITEMS = [
-  { id: 'home', icon: '⌂', label: 'Bảng tin' },
-  { id: 'explore', icon: '⌕', label: 'Khám phá' },
-  { id: 'friends', icon: '♙', label: 'Bạn học' },
-  { id: 'groups', icon: '◫', label: 'Nhóm học tập' },
-  { id: 'events', icon: '▦', label: 'Sự kiện' },
-  { id: 'saved', icon: '▣', label: 'Bài viết đã lưu' },
-  { id: 'notifications', icon: '♧', label: 'Thông báo', count: 2 },
-  { id: 'messages', icon: '✉', label: 'Tin nhắn', count: 1 },
-  { id: 'profile', icon: '◉', label: 'Trang cá nhân' },
-  { id: 'api', icon: '⌘', label: 'Minh chứng Buổi 8', tag: 'API' },
+  { id: 'home', icon: 'home', label: 'Bảng tin' },
+  { id: 'explore', icon: 'compass', label: 'Khám phá' },
+  { id: 'friends', icon: 'users', label: 'Bạn học' },
+  { id: 'groups', icon: 'groups', label: 'Nhóm học tập' },
+  { id: 'events', icon: 'calendar', label: 'Sự kiện' },
+  { id: 'map', icon: 'map', label: 'Bản đồ cộng đồng', tag: 'MAP' },
+  { id: 'saved', icon: 'bookmark', label: 'Bài viết đã lưu' },
+  { id: 'notifications', icon: 'bell', label: 'Thông báo', count: 2 },
+  { id: 'messages', icon: 'message', label: 'Tin nhắn', count: 1 },
+  { id: 'profile', icon: 'user', label: 'Trang cá nhân' },
+  { id: 'api', icon: 'code', label: 'Minh chứng Buổi 8', tag: 'API' },
 ];
 
 const defaultNotifications = [
@@ -40,11 +43,16 @@ function writeStorage(key, value) {
 function readStoredPosts() {
   const stored = readStorage('letters-social-posts-v4', initialPosts);
   if (!Array.isArray(stored)) return initialPosts;
-  return stored.map((post) => ({
-    ...post,
-    source: post.source || (String(post.id).startsWith('api-') ? 'api' : String(post.id).startsWith('local-') ? 'local' : 'sample'),
-    comments: Array.isArray(post.comments) ? post.comments : [],
-  }));
+  return stored.map((post) => {
+    // Bổ sung ảnh mặc định cho bài viết cũ đã lưu từ bản 4.1 trước đây.
+    const topicImage = initialPosts.find((sample) => sample.topic === post.topic)?.image || initialPosts[0]?.image;
+    return {
+      ...post,
+      image: post.image || topicImage || '',
+      source: post.source || (String(post.id).startsWith('api-') ? 'api' : String(post.id).startsWith('local-') ? 'local' : 'sample'),
+      comments: Array.isArray(post.comments) ? post.comments : [],
+    };
+  });
 }
 
 function initials(name = 'Letters Social') {
@@ -65,11 +73,19 @@ function App() {
     email: 'hello@letterssocial.local',
   }));
   const [activePage, setActivePage] = useState('home');
+  const [theme, setTheme] = useState(() => readStorage('letters-social-theme', 'light'));
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    writeStorage('letters-social-theme', theme);
+  }, [theme]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('Tất cả');
   const [likedOnly, setLikedOnly] = useState(false);
   const [sortOrder, setSortOrder] = useState('newest');
   const [showComposer, setShowComposer] = useState(true);
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [postLocation, setPostLocation] = useState(null);
   const [feedVisible, setFeedVisible] = useState(true);
   const [showAllPosts, setShowAllPosts] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -98,7 +114,7 @@ function App() {
   useEffect(() => writeStorage('letters-social-saved-v4', savedIds), [savedIds]);
   useEffect(() => writeStorage('letters-social-profile-v4', profile), [profile]);
   useEffect(() => writeStorage('letters-social-api-log-v4', requestLog.slice(0, 12)), [requestLog]);
-  useEffect(() => { document.title = `Letters Social Mini 4.0 · ${posts.length} bài viết`; }, [posts.length]);
+  useEffect(() => { document.title = `Letters Social Mini 4.1 · ${posts.length} bài viết`; }, [posts.length]);
 
   const addLog = useCallback((entry) => {
     setRequestLog((current) => [
@@ -163,9 +179,11 @@ function App() {
         liked: false,
         comments: [],
         source: 'local',
+        ...(postLocation ? { location: { lng: postLocation.lng, lat: postLocation.lat }, locationName: postLocation.placeName || '' } : {}),
         apiId: result.data?.id,
       };
       setPosts((current) => [newPost, ...current]);
+      setPostLocation(null);
       if (navigateHome) setShowComposer(false);
       setSelectedTopic('Tất cả');
       setLikedOnly(false);
@@ -264,7 +282,7 @@ function App() {
 
   const pageTitle = {
     home: 'Bảng tin cộng đồng', explore: 'Khám phá nội dung', friends: 'Bạn học', groups: 'Nhóm học tập', events: 'Sự kiện', saved: 'Bài viết đã lưu',
-    notifications: 'Thông báo', messages: 'Tin nhắn', profile: 'Trang cá nhân', api: 'Minh chứng Buổi 8',
+    notifications: 'Thông báo', messages: 'Tin nhắn', profile: 'Trang cá nhân', map: 'Bản đồ cộng đồng', api: 'Minh chứng Buổi 8',
   }[activePage];
 
   return (
@@ -276,6 +294,8 @@ function App() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         unreadCount={unreadCount}
+        theme={theme}
+        onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
       />
 
       <div className="workspace">
@@ -289,7 +309,7 @@ function App() {
           <nav className="side-nav" aria-label="Điều hướng chính">
             {PAGE_ITEMS.map((item) => (
               <button key={item.id} type="button" className={`side-nav-item ${activePage === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)}>
-                <span className="side-nav-icon">{item.icon}</span>
+                <span className={`side-nav-icon icon-${item.id}`}><AppIcon name={item.icon} size={19} /></span>
                 <span>{item.label}</span>
                 {item.count && (item.id === 'notifications' ? unreadCount : item.count) > 0 && <b>{item.id === 'notifications' ? unreadCount : item.count}</b>}
                 {item.tag && <small>{item.tag}</small>}
@@ -309,7 +329,16 @@ function App() {
         </aside>
 
         <main className="main-content">
-          {activePage === 'api' ? (
+          {activePage === 'map' ? (
+            <MapCommunityPage
+              selectedLocation={selectedLocation}
+              attachedLocation={postLocation}
+              onLocationChange={setSelectedLocation}
+              theme={theme}
+              onUseLocation={() => { setPostLocation(selectedLocation); setShowComposer(true); navigate('home'); }}
+              onHideMap={() => navigate('home')}
+            />
+          ) : activePage === 'api' ? (
             <ApiEvidencePage
               loading={loading} error={apiError} apiStatus={apiStatus} apiGetInfo={apiGetInfo}
               apiPostInfo={apiPostInfo} apiPostError={apiPostError} errorTestInfo={errorTestInfo} apiPostsCount={apiPostsCount} localPostsCount={localPostsCount}
@@ -327,7 +356,7 @@ function App() {
                   addLog({ method: 'GET', endpoint, status: 'Network Error', result: testError.message, duration: `${Math.round(performance.now() - started)} ms`, ok: false });
                 }
               }} onTestPost={async () => {
-                await handleAddPost({ author: profile.name, topic: 'Công nghệ', content: 'Bài đăng kiểm thử POST từ trang minh chứng Buổi 8 của Letters Social Mini 4.0.' }, false);
+                await handleAddPost({ author: profile.name, topic: 'Công nghệ', content: 'Bài đăng kiểm thử POST từ trang minh chứng Buổi 8 của Letters Social Mini 4.1.' }, false);
               }} sending={sending}
             />
           ) : activePage === 'notifications' ? (
@@ -350,8 +379,11 @@ function App() {
           ) : (
             <>
               <div className="page-heading-row">
-                <div><span className="eyebrow">LETTERS SOCIAL MINI · PHIÊN BẢN 4.0</span><h1>{pageTitle}</h1><p>{activePage === 'explore' ? 'Tìm ý tưởng mới, đọc chia sẻ và khám phá chủ đề bạn quan tâm.' : 'Một nơi để học hỏi, chia sẻ và kết nối cùng nhau.'}</p></div>
-                <button className="button button-primary" type="button" onClick={() => setShowComposer((value) => !value)}><span>＋</span> Viết bài</button>
+                <div><span className="eyebrow">LETTERS SOCIAL MINI · PHIÊN BẢN 4.1</span><h1>{pageTitle}</h1><p>{activePage === 'explore' ? 'Tìm ý tưởng mới, đọc chia sẻ và khám phá chủ đề bạn quan tâm.' : 'Một nơi để học hỏi, chia sẻ và kết nối cùng nhau.'}</p></div>
+                <div className="page-heading-actions">
+                  <button className="button button-secondary" type="button" onClick={() => navigate('map')}><AppIcon name="map" size={16} /> Mở bản đồ lớn</button>
+                  <button className="button button-primary" type="button" onClick={() => setShowComposer((value) => !value)}><span>＋</span> Viết bài</button>
+                </div>
               </div>
 
               {activePage === 'home' && (
@@ -361,12 +393,25 @@ function App() {
                 </section>
               )}
 
+              {activePage === 'home' && (
+                <MapCommunitySection
+                  selectedLocation={selectedLocation}
+                  attachedLocation={postLocation}
+                  onLocationChange={setSelectedLocation}
+                  onUseLocation={() => { if (selectedLocation) setPostLocation(selectedLocation); setShowComposer(true); }}
+                  onClearAttached={() => setPostLocation(null)}
+                  theme={theme}
+                  compact
+                />
+              )}
+
               {showComposer && (
                 <section className="composer-wrap">
                   <div className="composer-intro"><div className="avatar">{initials(profile.name)}</div><div><strong>Chào {profile.name.split(' ').slice(-1)[0]}, hôm nay bạn muốn chia sẻ điều gì?</strong><span>Bài viết của bạn sẽ xuất hiện trong bảng tin cộng đồng.</span></div><button type="button" className="icon-plain" onClick={() => setShowComposer(false)} aria-label="Đóng biểu mẫu">×</button></div>
                   <div className="composer-form-area">
                     {sendError && <div className="inline-alert" role="alert">{sendError}</div>}
                     {sending && <div className="inline-loading" role="status">Đang gửi bài viết lên JSONPlaceholder...</div>}
+                    {postLocation && <div className="attached-location-notice"><span>⌖ Đã đính kèm: {postLocation.placeName || 'Vị trí đã chọn'} ({Number(postLocation.lat).toFixed(5)}, {Number(postLocation.lng).toFixed(5)})</span><button type="button" onClick={() => setPostLocation(null)}>Bỏ vị trí</button></div>}
                     <CreatePostForm onAddPost={handleAddPost} isSubmitting={sending} defaultAuthor={profile.name} />
                   </div>
                 </section>
@@ -398,6 +443,8 @@ function App() {
         <aside className="right-sidebar">
           <section className="right-card profile-card"><div className="right-card-top"><span className="eyebrow">KHÔNG GIAN CỦA BẠN</span><button type="button" onClick={() => navigate('profile')}>Chi tiết ↗</button></div><div className="profile-card-main"><div className="avatar avatar-xl">{initials(profile.name)}</div><div><strong>{profile.name}</strong><span>Thành viên Letters Social</span></div></div><p>{profile.bio}</p><div className="profile-mini-stats"><div><strong>{posts.filter((post) => post.author === profile.name).length}</strong><span>Bài viết</span></div><div><strong>{savedIds.length}</strong><span>Đã lưu</span></div><div><strong>{likedCount}</strong><span>Đã thích</span></div></div></section>
 
+          <section className="right-card map-shortcut-card"><div className="right-card-top"><span className="eyebrow">BUỔI 9 · MAPBOX</span><button type="button" onClick={() => navigate('map')}>Mở bản đồ ↗</button></div><p>Chọn vị trí, tìm địa điểm và gắn tọa độ vào bài đăng.</p></section>
+
           <section className="right-card api-card"><div className="right-card-top"><span className="eyebrow">BUỔI 8 · REST API</span><button type="button" onClick={() => navigate('api')}>Xem minh chứng ↗</button></div><div className="api-card-state"><span className={`api-state-icon ${apiError ? 'bad' : loading ? 'pending' : 'good'}`}>{apiError ? '!' : loading ? '…' : '✓'}</span><div><strong>{apiError ? 'Cần kiểm tra kết nối' : loading ? 'Đang lấy dữ liệu' : 'API hoạt động'}</strong><span>GET / POST · JSONPlaceholder</span></div></div><div className="api-card-stats"><div><strong>{apiPostsCount || apiGetInfo?.count || 0}</strong><span>Bài từ GET</span></div><div><strong>{apiPostInfo ? `HTTP ${apiPostInfo.status}` : '—'}</strong><span>POST gần nhất</span></div></div><button className="api-card-link" type="button" onClick={() => navigate('api')}>Mở bảng minh chứng Buổi 8 <span>→</span></button></section>
 
           <section className="right-card trend-card"><div className="right-card-top"><span className="eyebrow">ĐANG ĐƯỢC QUAN TÂM</span><span className="trend-mark">↗</span></div>{topics.slice(0, 4).map((topic, index) => <button key={topic} type="button" className="trend-item" onClick={() => { setSelectedTopic(topic); navigate('explore'); }}><span>#{index + 1}</span><div><strong>{topic}</strong><small>{posts.filter((post) => post.topic === topic).length} bài chia sẻ</small></div><b>›</b></button>)}</section>
@@ -406,16 +453,81 @@ function App() {
         </aside>
       </div>
 
-      <nav className="mobile-bottom-nav" aria-label="Điều hướng trên điện thoại">{PAGE_ITEMS.map((item) => <button key={item.id} className={activePage === item.id ? 'active' : ''} onClick={() => navigate(item.id)} type="button"><span>{item.icon}</span><small>{item.label}</small></button>)}</nav>
+      <nav className="mobile-bottom-nav" aria-label="Điều hướng trên điện thoại">{PAGE_ITEMS.filter((item) => ['home', 'explore', 'map', 'notifications', 'profile'].includes(item.id)).map((item) => <button key={item.id} className={activePage === item.id ? 'active' : ''} onClick={() => navigate(item.id)} type="button"><span className={`mobile-nav-icon icon-${item.id}`}><AppIcon name={item.icon} size={20} /></span><small>{item.id === 'notifications' ? 'Tin mới' : item.id === 'profile' ? 'Cá nhân' : item.label}</small></button>)}</nav>
       <Footer />
     </div>
+  );
+}
+
+function MapCommunityPage({ selectedLocation, attachedLocation, onLocationChange, onUseLocation, onHideMap, theme }) {
+  return (
+    <div className="subpage map-subpage">
+      <div className="page-heading-row">
+        <div><span className="eyebrow">CHƯƠNG 6 · BUỔI 9 · MAPBOX GL JS</span><h1>Bản đồ cộng đồng</h1><p>Chọn vị trí trên bản đồ hoặc tìm địa điểm tại TP.HCM, sau đó gửi tọa độ về ứng dụng React.</p></div>
+        <button type="button" className="button button-secondary" onClick={onHideMap}>← Về bảng tin</button>
+      </div>
+      <MapCommunitySection
+        selectedLocation={selectedLocation}
+        attachedLocation={attachedLocation}
+        onLocationChange={onLocationChange}
+        onUseLocation={onUseLocation}
+        onHide={onHideMap}
+        theme={theme}
+      />
+      <div className="map-learning-notes">
+        <article><strong>useRef</strong><span>Lưu DOM container, Map và Marker.</span></article>
+        <article><strong>useEffect</strong><span>Khởi tạo bản đồ và cleanup khi unmount.</span></article>
+        <article><strong>Callback</strong><span>onLocationChange gửi lng/lat về App.</span></article>
+        <article><strong>Geocoder</strong><span>Tìm địa điểm và đưa Marker tới kết quả.</span></article>
+      </div>
+    </div>
+  );
+}
+
+function MapCommunitySection({ selectedLocation, attachedLocation, onLocationChange, onUseLocation, onClearAttached, onHide, compact = false, theme = 'light' }) {
+  const location = selectedLocation;
+  const googleMapsHref = location
+    ? `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}`
+    : 'https://www.google.com/maps/search/?api=1&query=Ho+Chi+Minh+City';
+
+  return (
+    <section className={`map-panel ${compact ? 'map-panel-compact' : ''}`} aria-labelledby="community-map-title">
+      <div className="map-panel-heading">
+        <div><span className="eyebrow">LETTERS SOCIAL · MAPBOX</span><h2 id="community-map-title">Bản đồ cộng đồng Letters Social</h2><p>Tìm địa điểm hoặc nhấn trực tiếp lên bản đồ để chọn tọa độ.</p></div>
+        <div className="map-panel-actions">
+          <a className="button button-secondary" href={googleMapsHref} target="_blank" rel="noreferrer">Google Maps ↗</a>
+          {onHide && <button type="button" className="icon-plain" onClick={onHide} aria-label="Ẩn bản đồ">×</button>}
+        </div>
+      </div>
+      <div className="map-panel-grid">
+        <div className="map-main-column">
+          <MapView onLocationChange={onLocationChange} selectedLocation={selectedLocation} theme={theme} />
+          <div className="map-instruction"><span>ⓘ</span> Gợi ý: tìm “Chợ Bến Thành” hoặc “Cao đẳng Công nghệ Thông tin TP.HCM”, hoặc nhấn vào bản đồ để di chuyển Marker.</div>
+        </div>
+        <aside className="map-selection-card">
+          <span className="eyebrow">VỊ TRÍ ĐANG CHỌN</span>
+          {location ? (
+            <>
+              <h3>{location.placeName || 'Vị trí đã chọn trên bản đồ'}</h3>
+              <div className="coordinate-block"><small>Longitude · Kinh độ</small><strong>{Number(location.lng).toFixed(6)}</strong><small>Latitude · Vĩ độ</small><strong>{Number(location.lat).toFixed(6)}</strong></div>
+              <button type="button" className="button button-primary map-use-button" onClick={onUseLocation}>Sử dụng vị trí này cho bài đăng</button>
+              <a className="map-open-link" href={googleMapsHref} target="_blank" rel="noreferrer">Mở vị trí trên Google Maps ↗</a>
+            </>
+          ) : (
+            <div className="map-no-selection"><span>⌖</span><strong>Chưa chọn vị trí</strong><p>Kết quả tìm kiếm hoặc thao tác click trên bản đồ sẽ hiển thị tọa độ tại đây.</p></div>
+          )}
+          {attachedLocation && <div className="attached-location-status"><strong>✓ Đã chọn cho bài đăng</strong><span>{attachedLocation.placeName || 'Vị trí đã chọn'}</span>{onClearAttached && <button type="button" onClick={onClearAttached}>Bỏ chọn</button>}</div>}
+          <div className="map-coordinate-hint">Mapbox sử dụng thứ tự tọa độ <code>[longitude, latitude]</code>.</div>
+        </aside>
+      </div>
+    </section>
   );
 }
 
 function ApiEvidencePage({ loading, error, apiStatus, apiGetInfo, apiPostInfo, apiPostError, errorTestInfo, apiPostsCount, localPostsCount, apiPosts, requestLog, onRefresh, onTestError, onTestPost, sending }) {
   return (
     <div className="api-page">
-      <div className="page-heading-row"><div><span className="eyebrow">CHƯƠNG 6 · TÍCH HỢP THƯ VIỆN BÊN THỨ BA</span><h1>Minh chứng thực hành Buổi 8</h1><p>Kết nối React với REST API bằng fetch(), GET, POST và useEffect.</p></div><span className="api-version-badge">MINI 4.0</span></div>
+      <div className="page-heading-row"><div><span className="eyebrow">CHƯƠNG 6 · TÍCH HỢP THƯ VIỆN BÊN THỨ BA</span><h1>Minh chứng thực hành Buổi 8</h1><p>Kết nối React với REST API bằng fetch(), GET, POST và useEffect.</p></div><span className="api-version-badge">MINI 4.1</span></div>
       <section className="api-hero-card"><div><span className="api-hero-kicker">CLIENT ↔ SERVER</span><h2>React trao đổi dữ liệu<br /><em>qua REST API</em></h2><p>Dữ liệu mẫu 3.0 được giữ lại. Dữ liệu từ API được ánh xạ về cấu trúc PostCard và bổ sung vào bảng tin.</p></div><div className="api-flow"><div className="flow-node react-node"><b>R</b><span>React UI</span></div><div className="flow-line"><small>HTTP · JSON</small><span>⇄</span></div><div className="flow-node server-node"><b>API</b><span>JSONPlaceholder</span></div></div></section>
       <div className="api-endpoint-row"><div><span className="eyebrow">ENDPOINT SỬ DỤNG</span><code>{API_URL}</code></div><span className={`connection-pill ${error ? 'offline' : loading ? 'waiting' : 'online'}`}><i />{apiStatus}</span></div>
       <div className="api-evidence-stats"><EvidenceStat label="GET · Bài nhận" value={apiGetInfo?.count ?? apiPostsCount} detail={apiGetInfo ? `HTTP ${apiGetInfo.status} · ${apiGetInfo.elapsed} ms` : 'Chưa có phản hồi'} tone="purple" /><EvidenceStat label="POST · Phản hồi gần nhất" value={apiPostInfo ? `HTTP ${apiPostInfo.status}` : 'Chưa gửi'} detail={apiPostInfo ? `ID ${apiPostInfo.id} · ${apiPostInfo.elapsed} ms` : 'Thử gửi bài đăng mẫu'} tone="green" /><EvidenceStat label="Bài viết cục bộ" value={localPostsCount} detail="Dữ liệu hiển thị trong trình duyệt" tone="orange" /></div>
